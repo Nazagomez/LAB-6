@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba de Archivos Estáticos - Vercel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #results {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Prueba de Archivos Estáticos para Vercel</h1>
+    
+    <div class="test-section">
+        <h2>Archivos de Prueba Creados:</h2>
+        <ul>
+            <li><strong>CSS:</strong> <code>/static/css/style.css</code></li>
+            <li><strong>JavaScript:</strong> <code>/static/js/test.js</code></li>
+            <li><strong>Texto:</strong> <code>/static/images/test.txt</code></li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>Pruebas Automáticas:</h2>
+        <button onclick="testStaticFiles()">Probar Archivos Estáticos</button>
+        <button onclick="testCSS()">Probar CSS</button>
+        <button onclick="testJavaScript()">Probar JavaScript</button>
+        <button onclick="testTextFile()">Probar Archivo de Texto</button>
+        <button onclick="clearResults()">Limpiar Resultados</button>
+    </div>
+
+    <div id="results"></div>
+
+    <div class="test-section">
+        <h2>Configuración de Vercel:</h2>
+        <p>✅ <strong>vercel.json</strong> configurado con rutas específicas para:</p>
+        <ul>
+            <li>CSS con cache de 1 año</li>
+            <li>JavaScript con cache de 1 año</li>
+            <li>Imágenes con cache de 1 año</li>
+            <li>Otros archivos estáticos con cache de 1 día</li>
+        </ul>
+    </div>
+
+    <script>
+        function addResult(message, isSuccess = true) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-section ${isSuccess ? 'success' : 'error'}`;
+            div.innerHTML = `<strong>${isSuccess ? '✅' : '❌'}</strong> ${message}`;
+            results.appendChild(div);
+        }
+
+        async function testStaticFiles() {
+            addResult('Iniciando pruebas de archivos estáticos...');
+            
+            try {
+                // Probar CSS
+                const cssResponse = await fetch('/static/css/style.css');
+                if (cssResponse.ok) {
+                    addResult('CSS cargado correctamente');
+                } else {
+                    addResult('Error al cargar CSS', false);
+                }
+
+                // Probar JavaScript
+                const jsResponse = await fetch('/static/js/test.js');
+                if (jsResponse.ok) {
+                    addResult('JavaScript cargado correctamente');
+                } else {
+                    addResult('Error al cargar JavaScript', false);
+                }
+
+                // Probar archivo de texto
+                const txtResponse = await fetch('/static/images/test.txt');
+                if (txtResponse.ok) {
+                    const text = await txtResponse.text();
+                    addResult(`Archivo de texto cargado: ${text.substring(0, 50)}...`);
+                } else {
+                    addResult('Error al cargar archivo de texto', false);
+                }
+
+            } catch (error) {
+                addResult(`Error en las pruebas: ${error.message}`, false);
+            }
+        }
+
+        async function testCSS() {
+            try {
+                const response = await fetch('/static/css/style.css');
+                if (response.ok) {
+                    const css = await response.text();
+                    addResult(`CSS cargado: ${css.length} caracteres`);
+                } else {
+                    addResult('Error al cargar CSS', false);
+                }
+            } catch (error) {
+                addResult(`Error: ${error.message}`, false);
+            }
+        }
+
+        async function testJavaScript() {
+            try {
+                const response = await fetch('/static/js/test.js');
+                if (response.ok) {
+                    const js = await response.text();
+                    addResult(`JavaScript cargado: ${js.length} caracteres`);
+                    // Ejecutar el JavaScript cargado
+                    eval(js);
+                    addResult('JavaScript ejecutado correctamente');
+                } else {
+                    addResult('Error al cargar JavaScript', false);
+                }
+            } catch (error) {
+                addResult(`Error: ${error.message}`, false);
+            }
+        }
+
+        async function testTextFile() {
+            try {
+                const response = await fetch('/static/images/test.txt');
+                if (response.ok) {
+                    const text = await response.text();
+                    addResult(`Texto cargado: ${text}`);
+                } else {
+                    addResult('Error al cargar archivo de texto', false);
+                }
+            } catch (error) {
+                addResult(`Error: ${error.message}`, false);
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        // Cargar el JavaScript de prueba automáticamente
+        window.addEventListener('load', () => {
+            addResult('Página cargada. Listo para pruebas.');
+        });
+    </script>
+</body>
+</html>
